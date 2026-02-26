@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedConnect – Sistema de Salud</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #006B6B;
+    --primary-light: #008F8F;
+    --primary-pale: #E6F7F7;
+    --accent: #FF6B35;
+    --accent-light: #FFF0EB;
+    --dark: #1A2332;
+    --mid: #4A5568;
+    --light: #8898AA;
+    --bg: #F7FAFA;
+    --white: #FFFFFF;
+    --border: #DDE8E8;
+    --success: #38A169;
+    --error: #E53E3E;
+    --shadow: 0 4px 24px rgba(0,107,107,0.10);
+    --shadow-lg: 0 12px 40px rgba(0,107,107,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* ===== PAGES ===== */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: flex; flex-direction: column; }
+
+  /* ===== TOASTS ===== */
+  #toast-container {
+    position: fixed; top: 20px; right: 20px; z-index: 9999;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .toast {
+    background: var(--dark); color: white;
+    padding: 14px 20px; border-radius: 12px;
+    font-size: 14px; font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    animation: slideIn 0.3s ease;
+    max-width: 300px;
+  }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--error); }
+  @keyframes slideIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  /* ===== LANDING ===== */
+  #page-landing {
+    background: linear-gradient(135deg, #003D3D 0%, #006B6B 50%, #008F8F 100%);
+    justify-content: center; align-items: center;
+    text-align: center; padding: 40px 20px;
+    position: relative; overflow: hidden;
+  }
+  #page-landing::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .landing-content { position: relative; z-index: 1; max-width: 600px; }
+  .landing-logo { font-size: 48px; margin-bottom: 8px; }
+  .landing-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px; color: white; line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .landing-title span { color: #7FFFD4; }
+  .landing-sub { color: rgba(255,255,255,0.75); font-size: 18px; margin-bottom: 48px; line-height: 1.6; }
+  .landing-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: white; color: var(--primary);
+    padding: 16px 36px; border-radius: 50px;
+    font-weight: 700; font-size: 16px;
+    border: none; cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+  .btn-outline {
+    background: transparent; color: white;
+    padding: 16px 36px; border-radius: 50px;
+    font-weight: 600; font-size: 16px;
+    border: 2px solid rgba(255,255,255,0.5); cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: white; }
+  .landing-features { margin-top: 64px; display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .feat-chip {
+    background: rgba(255,255,255,0.12); color: white;
+    padding: 8px 18px; border-radius: 50px; font-size: 13px;
+    backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  /* ===== AUTH ===== */
+  #page-auth {
+    background: var(--bg);
+    justify-content: center; align-items: center; padding: 40px 20px;
+  }
+  .auth-card {
+    background: white; border-radius: 24px;
+    padding: 48px 40px; width: 100%; max-width: 460px;
+    box-shadow: var(--shadow-lg);
+  }
+  .auth-header { text-align: center; margin-bottom: 36px; }
+  .auth-logo { font-size: 32px; color: var(--primary); font-weight: 700; font-family: 'Playfair Display', serif; }
+  .auth-title { font-size: 24px; font-weight: 700; color: var(--dark); margin-top: 8px; }
+  .auth-sub { color: var(--light); font-size: 14px; margin-top: 4px; }
+  .auth-tabs { display: flex; background: var(--bg); border-radius: 12px; padding: 4px; margin-bottom: 28px; }
+  .auth-tab {
+    flex: 1; padding: 10px; border-radius: 10px; border: none;
+    background: transparent; cursor: pointer; font-size: 14px; font-weight: 600;
+    color: var(--light); transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .auth-tab.active { background: white; color: var(--primary); box-shadow: var(--shadow); }
+  .form-group { margin-bottom: 18px; }
+  .form-label { font-size: 13px; font-weight: 600; color: var(--mid); margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%; padding: 13px 16px; border: 2px solid var(--border);
+    border-radius: 12px; font-size: 15px; outline: none;
+    transition: border-color 0.2s; font-family: 'DM Sans', sans-serif;
+    background: var(--bg); color: var(--dark);
+  }
+  .form-input:focus { border-color: var(--primary); background: white; }
+  .form-select {
+    width: 100%; padding: 13px 16px; border: 2px solid var(--border);
+    border-radius: 12px; font-size: 15px; outline: none;
+    transition: border-color 0.2s; font-family: 'DM Sans', sans-serif;
+    background: var(--bg); color: var(--dark); cursor: pointer;
+  }
+  .form-select:focus { border-color: var(--primary); background: white; }
+  .btn-submit {
+    width: 100%; padding: 15px; background: var(--primary); color: white;
+    border: none; border-radius: 12px; font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; margin-top: 8px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-submit:hover { background: var(--primary-light); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .auth-footer { text-align: center; margin-top: 20px; font-size: 13px; color: var(--light); }
+  .auth-link { color: var(--primary); font-weight: 600; cursor: pointer; }
+  .auth-link:hover { text-decoration: underline; }
+
+  /* ===== MAIN APP ===== */
+  #page-app { background: var(--bg); }
+
+  /* NAV */
+  .nav {
+    background: white; padding: 0 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 68px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,107,107,0.06);
+  }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--primary); font-weight: 700; }
+  .nav-menu { display: flex; gap: 4px; }
+  .nav-btn {
+    padding: 8px 18px; border-radius: 10px; border: none;
+    background: transparent; cursor: pointer; font-size: 14px; font-weight: 500;
+    color: var(--mid); transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nav-btn:hover { background: var(--primary-pale); color: var(--primary); }
+  .nav-btn.active { background: var(--primary-pale); color: var(--primary); font-weight: 700; }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-user {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 14px 6px 8px; border-radius: 50px;
+    background: var(--primary-pale); cursor: pointer;
+  }
+  .nav-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--primary); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+  }
+  .nav-username { font-size: 13px; font-weight: 600; color: var(--primary); }
+  .btn-logout {
+    padding: 8px 16px; border-radius: 10px; border: 2px solid var(--border);
+    background: transparent; cursor: pointer; font-size: 13px; font-weight: 600;
+    color: var(--mid); transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .btn-logout:hover { border-color: var(--error); color: var(--error); }
+
+  /* CONTENT */
+  .app-content { padding: 32px; max-width: 1200px; margin: 0 auto; flex: 1; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* SECTION HEADER */
+  .section-header { margin-bottom: 32px; }
+  .section-header h1 { font-family: 'Playfair Display', serif; font-size: 32px; color: var(--dark); }
+  .section-header p { color: var(--light); margin-top: 4px; font-size: 15px; }
+
+  /* ===== DASHBOARD ===== */
+  .dash-welcome {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    border-radius: 20px; padding: 32px 36px; color: white;
+    margin-bottom: 28px; position: relative; overflow: hidden;
+  }
+  .dash-welcome::after {
+    content: '🏥'; font-size: 80px; position: absolute; right: 32px; top: 50%;
+    transform: translateY(-50%); opacity: 0.2;
+  }
+  .dash-welcome h2 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 6px; }
+  .dash-welcome p { opacity: 0.85; font-size: 15px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: white; border-radius: 16px; padding: 20px 22px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .stat-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .stat-info .stat-val { font-size: 24px; font-weight: 700; color: var(--dark); }
+  .stat-info .stat-label { font-size: 12px; color: var(--light); margin-top: 2px; }
+  .quick-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .quick-card {
+    background: white; border-radius: 16px; padding: 24px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+    cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 16px;
+  }
+  .quick-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--primary); }
+  .quick-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .quick-info h3 { font-size: 16px; font-weight: 700; color: var(--dark); }
+  .quick-info p { font-size: 13px; color: var(--light); margin-top: 2px; }
+
+  /* ===== DOCTORS ===== */
+  .search-bar {
+    display: flex; gap: 12px; margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .search-input-wrap { flex: 1; position: relative; min-width: 200px; }
+  .search-input-wrap .ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; }
+  .search-inp {
+    width: 100%; padding: 13px 16px 13px 42px; border: 2px solid var(--border);
+    border-radius: 12px; font-size: 15px; outline: none;
+    transition: border-color 0.2s; font-family: 'DM Sans', sans-serif;
+    background: white;
+  }
+  .search-inp:focus { border-color: var(--primary); }
+  .filter-sel {
+    padding: 13px 16px; border: 2px solid var(--border); border-radius: 12px;
+    font-size: 14px; outline: none; background: white; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; color: var(--dark);
+  }
+  .filter-sel:focus { border-color: var(--primary); }
+  .btn-search {
+    padding: 13px 24px; background: var(--primary); color: white;
+    border: none; border-radius: 12px; font-size: 14px; font-weight: 700;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+  }
+  .btn-search:hover { background: var(--primary-light); }
+
+  .doctors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .doctor-card {
+    background: white; border-radius: 18px; padding: 24px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .doctor-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .doc-top { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .doc-avatar {
+    width: 56px; height: 56px; border-radius: 16px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700; flex-shrink: 0;
+  }
+  .doc-name { font-size: 16px; font-weight: 700; color: var(--dark); }
+  .doc-spec { font-size: 13px; color: var(--primary); font-weight: 500; margin-top: 2px; }
+  .doc-rating { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--light); margin-top: 4px; }
+  .stars { color: #F6AD55; }
+  .doc-details { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+  .doc-detail { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mid); }
+  .tag {
+    display: inline-block; padding: 3px 10px; border-radius: 50px;
+    font-size: 11px; font-weight: 600; background: var(--primary-pale); color: var(--primary);
+    margin-top: 2px;
+  }
+  .tag.available { background: #F0FFF4; color: var(--success); }
+  .btn-agendar {
+    width: 100%; padding: 12px; background: var(--primary); color: white;
+    border: none; border-radius: 12px; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .btn-agendar:hover { background: var(--primary-light); }
+
+  /* ===== CITAS ===== */
+  .citas-layout { display: grid; grid-template-columns: 380px 1fr; gap: 24px; }
+  .cita-form-card {
+    background: white; border-radius: 18px; padding: 28px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+    height: fit-content;
+  }
+  .cita-form-title { font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 20px; }
+  .btn-cita {
+    width: 100%; padding: 14px; background: var(--primary); color: white;
+    border: none; border-radius: 12px; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; margin-top: 4px;
+  }
+  .btn-cita:hover { background: var(--primary-light); }
+  .citas-list-wrap h3 { font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 16px; }
+  .citas-list { display: flex; flex-direction: column; gap: 14px; }
+  .cita-item {
+    background: white; border-radius: 16px; padding: 20px 22px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .cita-left { display: flex; align-items: center; gap: 14px; }
+  .cita-date-box {
+    width: 52px; min-width: 52px; height: 60px; border-radius: 14px;
+    background: var(--primary-pale); display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .cita-day { font-size: 22px; font-weight: 800; color: var(--primary); line-height: 1; }
+  .cita-mon { font-size: 11px; font-weight: 600; color: var(--primary); text-transform: uppercase; }
+  .cita-info h4 { font-size: 15px; font-weight: 700; color: var(--dark); }
+  .cita-info p { font-size: 13px; color: var(--light); margin-top: 3px; }
+  .status-badge {
+    padding: 5px 12px; border-radius: 50px; font-size: 12px; font-weight: 700;
+    white-space: nowrap;
+  }
+  .status-badge.confirmada { background: #F0FFF4; color: var(--success); }
+  .status-badge.pendiente { background: var(--accent-light); color: var(--accent); }
+  .btn-cancel-cita {
+    padding: 7px 14px; border-radius: 8px; border: 2px solid var(--border);
+    background: transparent; cursor: pointer; font-size: 12px; font-weight: 600;
+    color: var(--light); transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .btn-cancel-cita:hover { border-color: var(--error); color: var(--error); }
+
+  /* ===== MEDICAMENTOS ===== */
+  .meds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  .med-card {
+    background: white; border-radius: 18px; padding: 22px;
+    box-shadow: var(--shadow); border: 1px solid var(--border); transition: all 0.2s;
+  }
+  .med-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .med-icon { font-size: 36px; margin-bottom: 12px; }
+  .med-name { font-size: 16px; font-weight: 700; color: var(--dark); }
+  .med-desc { font-size: 13px; color: var(--light); margin-top: 4px; line-height: 1.5; }
+  .med-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; }
+  .med-price { font-size: 20px; font-weight: 800; color: var(--primary); }
+  .med-stock { font-size: 12px; color: var(--light); }
+  .med-qty { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .qty-btn {
+    width: 30px; height: 30px; border-radius: 8px; border: 2px solid var(--border);
+    background: transparent; cursor: pointer; font-size: 16px; font-weight: 700;
+    color: var(--mid); transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+  }
+  .qty-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .qty-val { font-weight: 700; font-size: 15px; min-width: 24px; text-align: center; }
+  .btn-comprar {
+    width: 100%; padding: 12px; background: var(--accent); color: white;
+    border: none; border-radius: 12px; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; margin-top: 14px;
+  }
+  .btn-comprar:hover { background: #FF8355; }
+
+  /* CART */
+  .cart-float {
+    position: fixed; bottom: 28px; right: 28px; z-index: 200;
+    background: var(--accent); color: white; border: none;
+    width: 60px; height: 60px; border-radius: 50%;
+    font-size: 24px; cursor: pointer; box-shadow: 0 8px 24px rgba(255,107,53,0.4);
+    transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cart-float:hover { transform: scale(1.1); }
+  .cart-badge {
+    position: absolute; top: -4px; right: -4px;
+    background: var(--primary); color: white;
+    width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; border: 2px solid white;
+  }
+
+  .cart-modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 300; justify-content: flex-end; align-items: stretch;
+  }
+  .cart-modal-overlay.open { display: flex; }
+  .cart-modal {
+    background: white; width: 400px; padding: 32px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .cart-modal h2 { font-size: 22px; font-weight: 700; color: var(--dark); }
+  .cart-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .cart-item-name { font-size: 14px; font-weight: 600; color: var(--dark); }
+  .cart-item-price { font-size: 14px; color: var(--primary); font-weight: 700; }
+  .cart-total { font-size: 18px; font-weight: 800; color: var(--dark); display: flex; justify-content: space-between; margin-top: 8px; }
+  .btn-checkout {
+    padding: 16px; background: var(--primary); color: white;
+    border: none; border-radius: 14px; font-size: 16px; font-weight: 700;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; margin-top: 8px;
+  }
+  .btn-close-cart {
+    padding: 10px 20px; background: var(--bg); color: var(--mid);
+    border: none; border-radius: 10px; font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+  .empty-cart { text-align: center; padding: 40px; color: var(--light); font-size: 15px; }
+  .empty-cart .ico { font-size: 48px; margin-bottom: 12px; }
+
+  /* ===== MODAL CITA ===== */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 400; justify-content: center; align-items: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white; border-radius: 24px; padding: 36px;
+    width: 100%; max-width: 480px; box-shadow: var(--shadow-lg);
+  }
+  .modal h2 { font-size: 22px; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+  .modal-sub { font-size: 14px; color: var(--light); margin-bottom: 24px; }
+  .modal-btns { display: flex; gap: 12px; margin-top: 8px; }
+  .btn-modal-cancel {
+    flex: 1; padding: 13px; border: 2px solid var(--border); border-radius: 12px;
+    background: transparent; font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; color: var(--mid);
+  }
+  .btn-modal-confirm {
+    flex: 1; padding: 13px; background: var(--primary); color: white;
+    border: none; border-radius: 12px; font-size: 14px; font-weight: 700;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--light); }
+  .empty-state .ico { font-size: 56px; margin-bottom: 16px; }
+  .empty-state h3 { font-size: 18px; font-weight: 700; color: var(--mid); margin-bottom: 8px; }
+
+  @media (max-width: 768px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .quick-actions { grid-template-columns: 1fr; }
+    .citas-layout { grid-template-columns: 1fr; }
+    .nav-menu { display: none; }
+    .app-content { padding: 16px; }
+    .cart-modal { width: 100%; }
+    .nav { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- ===== LANDING ===== -->
+<div id="page-landing" class="page active">
+  <div class="landing-content">
+    <div class="landing-logo">🏥</div>
+    <h1 class="landing-title">Med<span>Connect</span></h1>
+    <p class="landing-sub">Tu plataforma de salud integral. Encuentra médicos, agenda citas y compra medicamentos desde un solo lugar.</p>
+    <div class="landing-btns">
+      <button class="btn-primary" onclick="showAuth('login')">Iniciar Sesión</button>
+      <button class="btn-outline" onclick="showAuth('register')">Crear Cuenta</button>
+    </div>
+    <div class="landing-features">
+      <span class="feat-chip">🔍 Buscar Médicos</span>
+      <span class="feat-chip">📅 Agendar Citas</span>
+      <span class="feat-chip">💊 Comprar Medicamentos</span>
+      <span class="feat-chip">🔒 100% Seguro</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== AUTH ===== -->
+<div id="page-auth" class="page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">🏥 MedConnect</div>
+      <div class="auth-title" id="auth-title">Bienvenido de vuelta</div>
+      <div class="auth-sub" id="auth-sub">Ingresa tus credenciales para continuar</div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Iniciar Sesión</button>
+      <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Registrarse</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="form-login">
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <input class="form-input" type="email" id="login-email" placeholder="correo@ejemplo.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <input class="form-input" type="password" id="login-pass" placeholder="••••••••">
+      </div>
+      <button class="btn-submit" onclick="doLogin()">Iniciar Sesión</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="form-register" style="display:none;">
+      <div class="form-group">
+        <label class="form-label">Nombre completo</label>
+        <input class="form-input" type="text" id="reg-name" placeholder="Juan García">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <input class="form-input" type="email" id="reg-email" placeholder="correo@ejemplo.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <input class="form-input" type="password" id="reg-pass" placeholder="Mínimo 6 caracteres">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo de usuario</label>
+        <select class="form-select" id="reg-role">
+          <option value="paciente">Paciente</option>
+          <option value="cuidador">Cuidador</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ciudad</label>
+        <input class="form-input" type="text" id="reg-city" placeholder="Barranquilla">
+      </div>
+      <button class="btn-submit" onclick="doRegister()">Crear Cuenta</button>
+    </div>
+
+    <div class="auth-footer">
+      <span class="auth-link" onclick="goLanding()">← Volver al inicio</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="page-app" class="page">
+
+  <nav class="nav">
+    <div class="nav-logo">🏥 MedConnect</div>
+    <div class="nav-menu">
+      <button class="nav-btn active" onclick="showSection('dashboard')">🏠 Inicio</button>
+      <button class="nav-btn" onclick="showSection('medicos')">👨‍⚕️ Médicos</button>
+      <button class="nav-btn" onclick="showSection('citas')">📅 Mis Citas</button>
+      <button class="nav-btn" onclick="showSection('medicamentos')">💊 Medicamentos</button>
+    </div>
+    <div class="nav-right">
+      <div class="nav-user">
+        <div class="nav-avatar" id="nav-avatar">U</div>
+        <span class="nav-username" id="nav-username">Usuario</span>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Salir</button>
+    </div>
+  </nav>
+
+  <div class="app-content">
+
+    <!-- DASHBOARD -->
+    <div id="section-dashboard" class="section active">
+      <div class="dash-welcome">
+        <h2 id="welcome-msg">¡Buenos días!</h2>
+        <p>¿Cómo te sientes hoy? Aquí tienes un resumen de tu salud.</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#E6F7F7">📅</div>
+          <div class="stat-info">
+            <div class="stat-val" id="stat-citas">0</div>
+            <div class="stat-label">Citas agendadas</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#FFF0EB">💊</div>
+          <div class="stat-info">
+            <div class="stat-val" id="stat-meds">0</div>
+            <div class="stat-label">Medicamentos comprados</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#F0FFF4">👨‍⚕️</div>
+          <div class="stat-info">
+            <div class="stat-val">12</div>
+            <div class="stat-label">Médicos disponibles</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#FEFCE8">⭐</div>
+          <div class="stat-info">
+            <div class="stat-val">4.8</div>
+            <div class="stat-label">Calificación promedio</div>
+          </div>
+        </div>
+      </div>
+      <div class="quick-actions">
+        <div class="quick-card" onclick="showSection('medicos')">
+          <div class="quick-icon" style="background:#E6F7F7">👨‍⚕️</div>
+          <div class="quick-info">
+            <h3>Buscar Médico</h3>
+            <p>Encuentra especialistas cerca de ti</p>
+          </div>
+        </div>
+        <div class="quick-card" onclick="showSection('citas')">
+          <div class="quick-icon" style="background:#FFF0EB">📅</div>
+          <div class="quick-info">
+            <h3>Agendar Cita</h3>
+            <p>Programa tu próxima consulta</p>
+          </div>
+        </div>
+        <div class="quick-card" onclick="showSection('medicamentos')">
+          <div class="quick-icon" style="background:#F0FFF4">💊</div>
+          <div class="quick-info">
+            <h3>Comprar Medicamentos</h3>
+            <p>Farmacia en línea disponible 24/7</p>
+          </div>
+        </div>
+        <div class="quick-card" onclick="showSection('medicos')">
+          <div class="quick-icon" style="background:#FEFCE8">🔍</div>
+          <div class="quick-info">
+            <h3>Verificar Síntomas</h3>
+            <p>Consulta el catálogo de enfermedades</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÉDICOS -->
+    <div id="section-medicos" class="section">
+      <div class="section-header">
+        <h1>Buscar Médicos</h1>
+        <p>Encuentra el especialista que necesitas en tu ciudad</p>
+      </div>
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <span class="ico">🔍</span>
+          <input class="search-inp" id="doc-search" type="text" placeholder="Buscar por nombre o especialidad..." oninput="filterDoctors()">
+        </div>
+        <select class="filter-sel" id="doc-city" onchange="filterDoctors()">
+          <option value="">Todas las ciudades</option>
+          <option>Barranquilla</option>
+          <option>Bogotá</option>
+          <option>Medellín</option>
+          <option>Cali</option>
+          <option>Cartagena</option>
+        </select>
+        <select class="filter-sel" id="doc-spec" onchange="filterDoctors()">
+          <option value="">Todas las especialidades</option>
+          <option>Cardiología</option>
+          <option>Pediatría</option>
+          <option>Dermatología</option>
+          <option>Neurología</option>
+          <option>Medicina General</option>
+          <option>Ortopedia</option>
+        </select>
+      </div>
+      <div class="doctors-grid" id="doctors-grid"></div>
+    </div>
+
+    <!-- CITAS -->
+    <div id="section-citas" class="section">
+      <div class="section-header">
+        <h1>Mis Citas</h1>
+        <p>Gestiona tus consultas médicas</p>
+      </div>
+      <div class="citas-layout">
+        <div class="cita-form-card">
+          <div class="cita-form-title">📅 Nueva Cita</div>
+          <div class="form-group">
+            <label class="form-label">Seleccionar Médico</label>
+            <select class="form-select" id="cita-medico">
+              <option value="">— Selecciona un médico —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha</label>
+            <input class="form-input" type="date" id="cita-fecha">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hora</label>
+            <select class="form-select" id="cita-hora">
+              <option>08:00 AM</option><option>09:00 AM</option><option>10:00 AM</option>
+              <option>11:00 AM</option><option>02:00 PM</option><option>03:00 PM</option>
+              <option>04:00 PM</option><option>05:00 PM</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Motivo de consulta</label>
+            <input class="form-input" type="text" id="cita-motivo" placeholder="Describe brevemente el motivo...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tipo de consulta</label>
+            <select class="form-select" id="cita-tipo">
+              <option>Presencial</option>
+              <option>Telemedicina</option>
+            </select>
+          </div>
+          <button class="btn-cita" onclick="agendarCita()">Confirmar Cita</button>
+        </div>
+        <div class="citas-list-wrap">
+          <h3>Próximas Citas</h3>
+          <div class="citas-list" id="citas-list">
+            <div class="empty-state">
+              <div class="ico">📅</div>
+              <h3>Sin citas agendadas</h3>
+              <p>Agenda tu primera cita con un especialista</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEDICAMENTOS -->
+    <div id="section-medicamentos" class="section">
+      <div class="section-header">
+        <h1>Farmacia en Línea</h1>
+        <p>Compra tus medicamentos con entrega a domicilio</p>
+      </div>
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <span class="ico">🔍</span>
+          <input class="search-inp" type="text" id="med-search" placeholder="Buscar medicamento..." oninput="filterMeds()">
+        </div>
+        <select class="filter-sel" id="med-cat" onchange="filterMeds()">
+          <option value="">Todas las categorías</option>
+          <option>Analgésicos</option>
+          <option>Antibióticos</option>
+          <option>Vitaminas</option>
+          <option>Cardiovascular</option>
+          <option>Dermatología</option>
+        </select>
+      </div>
+      <div class="meds-grid" id="meds-grid"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CART FLOAT -->
+<button class="cart-float" id="cart-btn" style="display:none;" onclick="openCart()">
+  🛒
+  <span class="cart-badge" id="cart-badge">0</span>
+</button>
+
+<!-- CART MODAL -->
+<div class="cart-modal-overlay" id="cart-overlay">
+  <div class="cart-modal">
+    <h2>🛒 Tu Carrito</h2>
+    <div id="cart-items-list"></div>
+    <div id="cart-footer" style="display:none;">
+      <div class="cart-total"><span>Total</span><span id="cart-total-val">$0</span></div>
+      <button class="btn-checkout" onclick="checkout()">Confirmar Compra</button>
+    </div>
+    <button class="btn-close-cart" onclick="closeCart()">Cerrar</button>
+  </div>
+</div>
+
+<!-- MODAL CITA DESDE MÉDICO -->
+<div class="modal-overlay" id="modal-cita-doc">
+  <div class="modal">
+    <h2>📅 Agendar Cita</h2>
+    <p class="modal-sub" id="modal-doc-name">Con el Dr. ...</p>
+    <div class="form-group">
+      <label class="form-label">Fecha</label>
+      <input class="form-input" type="date" id="modal-fecha">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Hora</label>
+      <select class="form-select" id="modal-hora">
+        <option>08:00 AM</option><option>09:00 AM</option><option>10:00 AM</option>
+        <option>11:00 AM</option><option>02:00 PM</option><option>03:00 PM</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Motivo</label>
+      <input class="form-input" type="text" id="modal-motivo" placeholder="Motivo de la consulta...">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-modal-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-modal-confirm" onclick="confirmarCitaModal()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const USERS_KEY = 'mc_users';
+const CITAS_KEY = 'mc_citas';
+const MEDS_BOUGHT_KEY = 'mc_medsb';
+let currentUser = null;
+let selectedDocModal = null;
+let cart = [];
+
+const DOCTORS = [
+  { id:1, name:'Dra. Andrea Molina', spec:'Cardiología', city:'Barranquilla', rating:4.9, exp:'12 años', price:'$80.000', available:true, emoji:'👩‍⚕️' },
+  { id:2, name:'Dr. Carlos Ruiz', spec:'Pediatría', city:'Barranquilla', rating:4.8, exp:'8 años', price:'$60.000', available:true, emoji:'👨‍⚕️' },
+  { id:3, name:'Dra. Sofía López', spec:'Dermatología', city:'Bogotá', rating:4.7, exp:'6 años', price:'$70.000', available:false, emoji:'👩‍⚕️' },
+  { id:4, name:'Dr. Miguel Torres', spec:'Neurología', city:'Medellín', rating:5.0, exp:'15 años', price:'$120.000', available:true, emoji:'👨‍⚕️' },
+  { id:5, name:'Dra. Valentina Gómez', spec:'Medicina General', city:'Barranquilla', rating:4.6, exp:'4 años', price:'$45.000', available:true, emoji:'👩‍⚕️' },
+  { id:6, name:'Dr. Roberto Peña', spec:'Ortopedia', city:'Cali', rating:4.8, exp:'10 años', price:'$90.000', available:true, emoji:'👨‍⚕️' },
+  { id:7, name:'Dra. María Castro', spec:'Pediatría', city:'Cartagena', rating:4.9, exp:'9 años', price:'$65.000', available:true, emoji:'👩‍⚕️' },
+  { id:8, name:'Dr. Andrés Villa', spec:'Cardiología', city:'Bogotá', rating:4.7, exp:'11 años', price:'$95.000', available:false, emoji:'👨‍⚕️' },
+];
+
+const MEDS = [
+  { id:1, name:'Paracetamol 500mg', desc:'Alivio del dolor y la fiebre. Uso oral.', price:8500, cat:'Analgésicos', emoji:'💊', stock:150 },
+  { id:2, name:'Ibuprofeno 400mg', desc:'Antiinflamatorio, analgésico y antipirético.', price:12000, cat:'Analgésicos', emoji:'🔵', stock:80 },
+  { id:3, name:'Amoxicilina 500mg', desc:'Antibiótico de amplio espectro. Requiere receta.', price:28000, cat:'Antibióticos', emoji:'🟡', stock:45 },
+  { id:4, name:'Vitamina C 1000mg', desc:'Refuerza el sistema inmunológico. Efervescente.', price:18000, cat:'Vitaminas', emoji:'🍊', stock:200 },
+  { id:5, name:'Atorvastatina 20mg', desc:'Control del colesterol. Uso cardiovascular.', price:45000, cat:'Cardiovascular', emoji:'❤️', stock:60 },
+  { id:6, name:'Loratadina 10mg', desc:'Antihistamínico para alergias. Sin somnolencia.', price:9500, cat:'Analgésicos', emoji:'🌿', stock:110 },
+  { id:7, name:'Vitamina D3 2000UI', desc:'Suplemento esencial para huesos y defensas.', price:22000, cat:'Vitaminas', emoji:'☀️', stock:90 },
+  { id:8, name:'Clotrimazol crema', desc:'Antimicótico tópico para infecciones cutáneas.', price:15000, cat:'Dermatología', emoji:'🧴', stock:55 },
+];
+
+// ===== UTILS =====
+function toast(msg, type='') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+function getUsers() { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); }
+function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+function getCitas() { return JSON.parse(localStorage.getItem(CITAS_KEY + '_' + currentUser?.email) || '[]'); }
+function saveCitas(c) { localStorage.setItem(CITAS_KEY + '_' + currentUser?.email, JSON.stringify(c)); }
+function getMedsBought() { return parseInt(localStorage.getItem(MEDS_BOUGHT_KEY + '_' + currentUser?.email) || '0'); }
+function saveMedsBought(n) { localStorage.setItem(MEDS_BOUGHT_KEY + '_' + currentUser?.email, n); }
+
+function fmt(n) { return '$' + n.toLocaleString('es-CO'); }
+
+// ===== NAV =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+}
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const labels = { dashboard:'Inicio', medicos:'Médicos', citas:'Mis Citas', medicamentos:'Medicamentos' };
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    if(b.textContent.includes(labels[id])) b.classList.add('active');
+  });
+  if(id === 'medicamentos') document.getElementById('cart-btn').style.display = 'flex';
+  else document.getElementById('cart-btn').style.display = 'none';
+  if(id === 'dashboard') updateDashboard();
+}
+
+function goLanding() { showPage('landing'); }
+
+// ===== AUTH =====
+function showAuth(tab) { showPage('auth'); switchTab(tab); }
+
+function switchTab(tab) {
+  document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('form-register').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('auth-title').textContent = tab === 'login' ? 'Bienvenido de vuelta' : 'Crear cuenta';
+  document.getElementById('auth-sub').textContent = tab === 'login' ? 'Ingresa tus credenciales' : 'Únete a MedConnect hoy';
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if(!email || !pass) { toast('Completa todos los campos', 'error'); return; }
+  const users = getUsers();
+  // Demo user always works
+  const user = users.find(u => u.email === email && u.password === pass) ||
+    (email === 'demo@medconnect.com' && pass === '123456' ? { name:'Usuario Demo', email, role:'paciente', city:'Barranquilla' } : null);
+  if(!user) { toast('Credenciales incorrectas', 'error'); return; }
+  currentUser = user;
+  initApp();
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const role = document.getElementById('reg-role').value;
+  const city = document.getElementById('reg-city').value.trim();
+  if(!name || !email || !pass || !city) { toast('Completa todos los campos', 'error'); return; }
+  if(pass.length < 6) { toast('La contraseña debe tener al menos 6 caracteres', 'error'); return; }
+  const users = getUsers();
+  if(users.find(u => u.email === email)) { toast('Este correo ya está registrado', 'error'); return; }
+  const newUser = { name, email, password: pass, role, city };
+  users.push(newUser);
+  saveUsers(users);
+  currentUser = newUser;
+  toast('¡Cuenta creada exitosamente!', 'success');
+  initApp();
+}
+
+function doLogout() {
+  currentUser = null; cart = [];
+  showPage('landing');
+  toast('Sesión cerrada');
+}
+
+// ===== APP INIT =====
+function initApp() {
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? '¡Buenos días' : hour < 18 ? '¡Buenas tardes' : '¡Buenas noches';
+  document.getElementById('welcome-msg').textContent = `${greeting}, ${currentUser.name.split(' ')[0]}! 👋`;
+  document.getElementById('nav-username').textContent = currentUser.name.split(' ')[0];
+  document.getElementById('nav-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+  showPage('app');
+  showSection('dashboard');
+  renderDoctors(DOCTORS);
+  renderMeds(MEDS);
+  populateCitaMedicos();
+  renderCitas();
+  // Set min date for date inputs
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('cita-fecha').min = today;
+  document.getElementById('modal-fecha').min = today;
+}
+
+function updateDashboard() {
+  document.getElementById('stat-citas').textContent = getCitas().length;
+  document.getElementById('stat-meds').textContent = getMedsBought();
+}
+
+// ===== DOCTORS =====
+function renderDoctors(docs) {
+  const grid = document.getElementById('doctors-grid');
+  if(!docs.length) { grid.innerHTML = '<div class="empty-state"><div class="ico">🔍</div><h3>Sin resultados</h3><p>Intenta con otro filtro</p></div>'; return; }
+  grid.innerHTML = docs.map(d => `
+    <div class="doctor-card">
+      <div class="doc-top">
+        <div class="doc-avatar">${d.emoji}</div>
+        <div>
+          <div class="doc-name">${d.name}</div>
+          <div class="doc-spec">${d.spec}</div>
+          <div class="doc-rating"><span class="stars">⭐</span>${d.rating} · ${d.exp} exp.</div>
+        </div>
+      </div>
+      <div class="doc-details">
+        <div class="doc-detail">📍 ${d.city}</div>
+        <div class="doc-detail">💰 Consulta desde ${d.price}</div>
+        <div><span class="tag ${d.available ? 'available' : ''}">${d.available ? '✅ Disponible' : '⏳ No disponible'}</span></div>
+      </div>
+      <button class="btn-agendar" onclick="openCitaModal(${d.id})" ${!d.available ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>
+        📅 Agendar Cita
+      </button>
+    </div>
+  `).join('');
+}
+
+function filterDoctors() {
+  const q = document.getElementById('doc-search').value.toLowerCase();
+  const city = document.getElementById('doc-city').value;
+  const spec = document.getElementById('doc-spec').value;
+  const filtered = DOCTORS.filter(d =>
+    (d.name.toLowerCase().includes(q) || d.spec.toLowerCase().includes(q)) &&
+    (!city || d.city === city) &&
+    (!spec || d.spec === spec)
+  );
+  renderDoctors(filtered);
+}
+
+// ===== CITA MODAL FROM DOCTOR =====
+function openCitaModal(docId) {
+  selectedDocModal = DOCTORS.find(d => d.id === docId);
+  document.getElementById('modal-doc-name').textContent = 'Con ' + selectedDocModal.name;
+  document.getElementById('modal-motivo').value = '';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+function confirmarCitaModal() {
+  const fecha = document.getElementById('modal-fecha').value;
+  const hora = document.getElementById('modal-hora').value;
+  const motivo = document.getElementById('modal-motivo').value.trim();
+  if(!fecha) { toast('Selecciona una fecha', 'error'); return; }
+  const citas = getCitas();
+  citas.push({ id: Date.now(), medico: selectedDocModal.name, spec: selectedDocModal.spec, fecha, hora, motivo: motivo || 'Consulta general', tipo: 'Presencial' });
+  saveCitas(citas);
+  closeModal();
+  toast(`✅ Cita agendada con ${selectedDocModal.name}`, 'success');
+}
+
+// ===== CITAS =====
+function populateCitaMedicos() {
+  const sel = document.getElementById('cita-medico');
+  sel.innerHTML = '<option value="">— Selecciona un médico —</option>';
+  DOCTORS.filter(d => d.available).forEach(d => {
+    sel.innerHTML += `<option value="${d.id}">${d.name} · ${d.spec}</option>`;
+  });
+}
+
+function agendarCita() {
+  const docId = document.getElementById('cita-medico').value;
+  const fecha = document.getElementById('cita-fecha').value;
+  const hora = document.getElementById('cita-hora').value;
+  const motivo = document.getElementById('cita-motivo').value.trim();
+  const tipo = document.getElementById('cita-tipo').value;
+  if(!docId || !fecha) { toast('Selecciona médico y fecha', 'error'); return; }
+  const doc = DOCTORS.find(d => d.id === parseInt(docId));
+  const citas = getCitas();
+  citas.push({ id: Date.now(), medico: doc.name, spec: doc.spec, fecha, hora, motivo: motivo || 'Consulta general', tipo });
+  saveCitas(citas);
+  document.getElementById('cita-medico').value = '';
+  document.getElementById('cita-fecha').value = '';
+  document.getElementById('cita-motivo').value = '';
+  renderCitas();
+  toast(`✅ Cita agendada con ${doc.name}`, 'success');
+}
+
+function renderCitas() {
+  const citas = getCitas();
+  const list = document.getElementById('citas-list');
+  if(!citas.length) {
+    list.innerHTML = '<div class="empty-state"><div class="ico">📅</div><h3>Sin citas agendadas</h3><p>Agenda tu primera cita con un especialista</p></div>';
+    return;
+  }
+  list.innerHTML = citas.map(c => {
+    const d = new Date(c.fecha + 'T12:00:00');
+    const day = d.getDate();
+    const mon = d.toLocaleDateString('es', {month:'short'}).toUpperCase();
+    return `
+      <div class="cita-item">
+        <div class="cita-left">
+          <div class="cita-date-box">
+            <div class="cita-day">${day}</div>
+            <div class="cita-mon">${mon}</div>
+          </div>
+          <div class="cita-info">
+            <h4>${c.medico}</h4>
+            <p>${c.spec} · ${c.hora} · ${c.tipo}</p>
+            <p style="margin-top:2px;font-style:italic;">${c.motivo}</p>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <span class="status-badge confirmada">✅ Confirmada</span>
+          <button class="btn-cancel-cita" onclick="cancelarCita(${c.id})">Cancelar</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function cancelarCita(id) {
+  let citas = getCitas().filter(c => c.id !== id);
+  saveCitas(citas);
+  renderCitas();
+  toast('Cita cancelada', '');
+}
+
+// ===== MEDICAMENTOS =====
+let medQtys = {};
+
+function renderMeds(meds) {
+  const grid = document.getElementById('meds-grid');
+  if(!meds.length) { grid.innerHTML = '<div class="empty-state"><div class="ico">💊</div><h3>Sin resultados</h3></div>'; return; }
+  grid.innerHTML = meds.map(m => {
+    if(!medQtys[m.id]) medQtys[m.id] = 1;
+    return `
+      <div class="med-card">
+        <div class="med-icon">${m.emoji}</div>
+        <div class="med-name">${m.name}</div>
+        <div class="med-desc">${m.desc}</div>
+        <div style="margin-top:8px;"><span class="tag">${m.cat}</span></div>
+        <div class="med-footer">
+          <div class="med-price">${fmt(m.price)}</div>
+          <div class="med-stock">Stock: ${m.stock}</div>
+        </div>
+        <div class="med-qty">
+          <button class="qty-btn" onclick="changeQty(${m.id},-1)">−</button>
+          <span class="qty-val" id="qty-${m.id}">${medQtys[m.id]}</span>
+          <button class="qty-btn" onclick="changeQty(${m.id},1)">+</button>
+        </div>
+        <button class="btn-comprar" onclick="addToCart(${m.id})">🛒 Agregar al carrito</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function filterMeds() {
+  const q = document.getElementById('med-search').value.toLowerCase();
+  const cat = document.getElementById('med-cat').value;
+  const filtered = MEDS.filter(m =>
+    m.name.toLowerCase().includes(q) &&
+    (!cat || m.cat === cat)
+  );
+  renderMeds(filtered);
+}
+
+function changeQty(id, delta) {
+  medQtys[id] = Math.max(1, (medQtys[id] || 1) + delta);
+  const el = document.getElementById('qty-' + id);
+  if(el) el.textContent = medQtys[id];
+}
+
+function addToCart(id) {
+  const med = MEDS.find(m => m.id === id);
+  const qty = medQtys[id] || 1;
+  const existing = cart.find(c => c.id === id);
+  if(existing) existing.qty += qty;
+  else cart.push({ ...med, qty });
+  updateCartBadge();
+  toast(`✅ ${med.name} × ${qty} agregado al carrito`, 'success');
+}
+
+function updateCartBadge() {
+  const total = cart.reduce((s, c) => s + c.qty, 0);
+  document.getElementById('cart-badge').textContent = total;
+}
+
+function openCart() { renderCartModal(); document.getElementById('cart-overlay').classList.add('open'); }
+function closeCart() { document.getElementById('cart-overlay').classList.remove('open'); }
+
+function renderCartModal() {
+  const list = document.getElementById('cart-items-list');
+  const footer = document.getElementById('cart-footer');
+  if(!cart.length) {
+    list.innerHTML = '<div class="empty-cart"><div class="ico">🛒</div><p>Tu carrito está vacío</p></div>';
+    footer.style.display = 'none'; return;
+  }
+  let total = 0;
+  list.innerHTML = cart.map(c => {
+    total += c.price * c.qty;
+    return `
+      <div class="cart-item">
+        <div>
+          <div class="cart-item-name">${c.emoji} ${c.name}</div>
+          <div style="font-size:12px;color:var(--light)">× ${c.qty}</div>
+        </div>
+        <div class="cart-item-price">${fmt(c.price * c.qty)}</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('cart-total-val').textContent = fmt(total);
+  footer.style.display = 'block';
+}
+
+function checkout() {
+  const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  const totalQty = cart.reduce((s, c) => s + c.qty, 0);
+  saveMedsBought(getMedsBought() + totalQty);
+  cart = [];
+  updateCartBadge();
+  closeCart();
+  toast(`🎉 Compra de ${fmt(total)} confirmada. ¡Llegará en 24–48h!`, 'success');
+}
+
+// Set min date on load
+const todayDate = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
